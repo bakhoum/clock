@@ -562,12 +562,12 @@ document.addEventListener('visibilitychange',function(){
 });
 
 /* ---------- version, offline copy and updates ---------- */
-var APP_VERSION='2026.12.18.1';
-var swReg=null,hadCtl=false,updReady=false,swState='';
+var APP_VERSION='2026.12.18.2';
+var swReg=null,hadCtl=false,updReady=false,swState='',swWhy='';
 function verUi(){
   var m=APP_VERSION;
   if(updReady){m+=' \u00b7 New version ready';}
-  else if(swState==='unsupported'){m+=' \u00b7 Offline copy needs the hosted (https) page';}
+  else if(swState==='unsupported'){m+=' \u00b7 No offline copy: '+swWhy;}
   else if(swState==='checking'){m+=' \u00b7 Checking\u2026';}
   else if(swState==='uptodate'){m+=' \u00b7 Up to date, works offline';}
   else if(swState==='offline'){m+=' \u00b7 Can\u2019t check (no connection)';}
@@ -584,7 +584,8 @@ function checkUpdate(){
   try{swReg.update().then(function(){setTimeout(done,1200);},function(){swState='offline';verUi();});}catch(e){done();}
 }
 function swInit(){
-  if(!('serviceWorker' in navigator)||!window.caches){swState='unsupported';verUi();return;}
+  if(!('serviceWorker' in navigator)){swState='unsupported';swWhy='this browser has no offline support (service worker missing)'+(window.isSecureContext===false?', page not secure':'');verUi();return;}
+  if(!window.caches){swState='unsupported';swWhy='this browser has no cache storage';verUi();return;}
   hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
     if(!hadCtl){hadCtl=true;return;}            /* first install: nothing to reload */
@@ -598,7 +599,7 @@ function swInit(){
     navigator.serviceWorker.ready.then(function(){if(!swState){swState='ready';}verUi();});
     setTimeout(checkUpdateQuiet,4000);
     setInterval(checkUpdateQuiet,6*3600*1000);
-  },function(){swState='unsupported';verUi();});
+  },function(err){swState='unsupported';swWhy='could not start ('+((err&&(err.name||err.message))||'error')+')';verUi();});
 }
 function checkUpdateQuiet(){if(swReg&&!updReady){try{swReg.update();}catch(e){}}}
 $('updBtn').addEventListener('click',function(){
