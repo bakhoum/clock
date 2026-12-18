@@ -22,14 +22,14 @@ body.day{
   --digit:#1c1c1e;--split:#c4c6ce;--pin:#eceef3;
   --accent:#ff9500;--sub:#6e6e73;--track:rgba(0,0,0,.09);
   --shadow:0 .03em .08em rgba(30,40,70,.22);
-  --panelBg:rgba(248,248,252,.97);--panelFg:#1c1c1e;--seg:#e3e4ea;--segOn:#ffffff;--line:rgba(0,0,0,.1)}
+  --knob:#ffffff;--knobOn:#ffffff;--panelBg:rgba(248,248,252,.97);--panelFg:#1c1c1e;--seg:#e3e4ea;--segOn:#ffffff;--line:rgba(0,0,0,.1)}
 body.night{
   --bg:#000000;--fg:#ff3b30;
   --t1:#2e0706;--t2:#220504;--b1:#190302;--b2:#240604;
   --digit:#ff3b30;--split:#000000;--pin:#000000;
   --accent:#ff3b30;--sub:#a3271f;--track:rgba(255,59,48,.16);
   --shadow:none;
-  --panelBg:rgba(20,3,3,.97);--panelFg:#ff6a5f;--seg:#2a0907;--segOn:#561310;--line:rgba(255,59,48,.2)}
+  --knob:#c0453b;--knobOn:#000000;--panelBg:rgba(20,3,3,.97);--panelFg:#ff6a5f;--seg:#2a0907;--segOn:#561310;--line:rgba(255,59,48,.2)}
 
 /* ---------- layout ---------- */
 #stage{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;cursor:pointer;
@@ -46,9 +46,8 @@ body.saver #shift{transition:none}
 .colon i:nth-child(1){top:33%}
 .colon i:nth-child(2){top:60%}
 .colon.off i{opacity:.28}
-.side{width:.24em;font-size:.13em;font-weight:700;color:var(--accent);display:flex;align-items:flex-end;letter-spacing:.04em}
-.side.l{visibility:hidden}
-.side span{display:block;margin-bottom:.3em;margin-left:1.4em}
+.side{width:.36em;display:flex;align-items:flex-end}
+.side span{display:block;font-size:.13em;font-weight:700;letter-spacing:.04em;color:var(--accent);margin:0 0 .3em .8em}
 body.h24 .side{display:none}
 
 /* ---------- flip digit ---------- */
@@ -95,26 +94,45 @@ body.nosec .bar{visibility:hidden}
   color:var(--sub);opacity:0;pointer-events:none;z-index:40}
 #hint.on{opacity:.9}
 #panel{position:fixed;left:0;top:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;
-  background:rgba(0,0,0,.4);z-index:60}
+  background:rgba(0,0,0,.45);z-index:60}
 #panel.open{display:flex}
-.sheet{width:94%;max-width:600px;max-height:94%;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  background:var(--panelBg);color:var(--panelFg);border-radius:18px;padding:8px 16px;font-size:13px;cursor:default}
-.r{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid var(--line)}
-.r:last-child{border-bottom:0}
-.r>label{font-weight:600;margin-right:10px;white-space:nowrap}
-.grp{display:flex;align-items:center;flex-wrap:wrap}
-.seg{display:flex;background:var(--seg);border-radius:9px;padding:2px}
-.seg button{border:0;background:transparent;color:inherit;font:inherit;font-size:12px;padding:6px 10px;border-radius:7px;cursor:pointer}
+#panel.peek{background:rgba(0,0,0,0)}
+.sheet{width:96%;max-width:780px;max-height:94%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:var(--panelBg);color:var(--panelFg);border-radius:20px;padding:10px 14px 12px;font-size:14px;cursor:default;
+  transition:opacity .15s}
+#panel.peek .sheet{opacity:.18}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.hd b{font-size:16px}
+.x{width:34px;height:34px;border-radius:17px;border:0;background:var(--seg);color:inherit;font:inherit;font-size:15px;font-weight:700;cursor:pointer;padding:0}
+.cols{display:flex;flex-wrap:wrap;margin:0 -8px}
+.col{flex:1 1 240px;min-width:0;padding:0 8px}
+.ttl{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.6;margin:8px 0 0}
+.r{display:flex;align-items:center;justify-content:space-between;min-height:42px;border-bottom:1px solid var(--line);padding:4px 0}
+.r.stack{flex-direction:column;align-items:stretch;justify-content:center}
+.r.stack>label{margin-bottom:5px}
+.r>label{font-weight:600;margin-right:10px}
+.r .note{font-weight:400;font-size:11px;opacity:.7}
+.seg{display:flex;background:var(--seg);border-radius:10px;padding:2px}
+.seg button{flex:1;border:0;background:transparent;color:inherit;font:inherit;font-size:13px;padding:7px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
 .seg button.on{background:var(--segOn);font-weight:700}
-.btn{border:0;background:var(--seg);color:inherit;font:inherit;font-size:12px;font-weight:700;padding:8px 14px;border-radius:9px;cursor:pointer;margin-right:8px}
-.sheet input[type=time]{font:inherit;font-size:13px;color:inherit;background:var(--seg);border:0;border-radius:7px;padding:4px 6px;
-  -webkit-appearance:none;appearance:none;margin:0 4px}
-.sheet input[type=range]{width:160px;accent-color:var(--accent)}
-.sched{opacity:.45}
-.sheet.issched .sched{opacity:1}
-.small{font-size:11px;opacity:.8;line-height:1.35}
-#done{border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;padding:8px 22px;border-radius:10px;cursor:pointer}
-body.night #done{color:#000}
+.sw{flex:none;position:relative;width:48px;height:28px;border-radius:14px;border:0;background:var(--seg);cursor:pointer;padding:0;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--knob);
+  box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
+.sw.on{background:var(--accent)}
+.sw.on::after{transform:translateX(20px);-webkit-transform:translateX(20px);background:var(--knobOn)}
+.hint2{font-size:11px;opacity:.75;line-height:1.35;padding:0 0 6px;margin-top:-2px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;border:0;background:var(--seg);color:inherit;font:inherit;font-size:14px;font-weight:700;padding:10px 14px;border-radius:10px;cursor:pointer}
+.btn.on{background:var(--accent);color:#fff}
+body.night .btn.on{color:#000}
+.btn svg{width:19px;height:19px;margin-right:8px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.step{display:flex;align-items:center}
+.step button{border:0;background:var(--seg);color:inherit;font:inherit;font-size:20px;font-weight:700;line-height:1;width:40px;height:34px;border-radius:9px;cursor:pointer;padding:0}
+.step .val{width:58px;font-size:14px;margin:0 4px;font-weight:700}
+.step .val.chg{color:var(--accent)}
+.sheet input[type=time]{font:inherit;font-size:14px;color:inherit;background:var(--seg);border:0;border-radius:8px;padding:6px 8px;
+  -webkit-appearance:none;appearance:none;margin:0;width:46%;min-width:0}
+@media (max-height:420px){.r{min-height:35px;padding:2px 0}.ttl{margin-top:5px}.hd{margin-bottom:0}.x{width:30px;height:30px}.sheet{padding:6px 12px 8px}.hint2{padding-bottom:3px}.btn{padding:8px 14px}.seg button{padding:6px 10px}}
+.sheet input[type=range]{flex:1;min-width:80px;max-width:150px;accent-color:var(--accent)}
 </style>
 </head>
 <body class="day">
@@ -123,7 +141,6 @@ body.night #done{color:#000}
   <div id="shift">
     <div class="clock" id="clock">
       <div class="row">
-        <div class="side l"><span>AM</span></div>
         <div class="pair" id="hh"></div>
         <div class="colon" id="colon"><i></i><i></i></div>
         <div class="pair" id="mm"></div>
@@ -143,36 +160,41 @@ body.night #done{color:#000}
 
 <div id="panel">
   <div class="sheet" id="sheet">
-    <div class="r"><label>Theme</label>
-      <div class="seg" data-k="mode">
-        <button data-v="schedule">Schedule</button>
-        <button data-v="system">Phone mode</button>
-        <button data-v="day">Day</button>
-        <button data-v="night">Night</button>
-      </div></div>
-    <div class="r"><label>Screen</label>
-      <div class="grp">
-        <button class="btn" id="fs">Fullscreen</button>
-        <label style="margin:0 8px 0 4px;font-weight:600">Keep awake</label>
-        <div class="seg" data-k="awake"><button data-v="true">On</button><button data-v="false">Off</button></div>
+    <div class="hd"><b>Settings</b><button class="x" id="close" aria-label="Close">&#10005;</button></div>
+    <div class="cols">
+      <div class="col">
+        <div class="ttl">Look</div>
+        <div class="r stack"><label>Theme</label>
+          <div class="seg" data-k="mode">
+            <button data-v="schedule">Schedule</button>
+            <button data-v="system">System</button>
+            <button data-v="day">Day</button>
+            <button data-v="night">Night</button>
+          </div></div>
+        <div class="r stack" id="schedRow"><label>Night hours</label>
+          <div style="display:flex;align-items:center;justify-content:space-between"><input type="time" id="from"><span class="note">to</span><input type="time" id="to"></div></div>
+        <div class="r"><label>Clock size</label>
+          <div class="step"><button id="sMinus" aria-label="Smaller">&minus;</button><button class="val" id="scaleV" aria-label="Reset size to 100%">100%</button><button id="sPlus" aria-label="Bigger">+</button></div></div>
+        <div class="hint2">Hold + to fill the screen. Tap the % to reset.</div>
+        <div class="r"><label id="dimLabel">Brightness</label><input type="range" id="dimR" min="10" max="100" step="5"></div>
+        <div class="ttl">Screen</div>
+        <div class="r" style="border-bottom:0;padding-top:6px"><button class="btn" id="fs"><svg viewBox="0 0 24 24" id="fsIcon"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fsText">Fullscreen</span></button></div>
+        <div class="hint2" id="fsnote"></div>
       </div>
-      <div class="small" style="width:100%;margin-top:4px" id="wl"></div>
-      <div class="small" style="width:100%;margin-top:2px" id="fsnote"></div></div>
-    <div class="r sched"><label>Night from</label>
-      <div><input type="time" id="from"> to <input type="time" id="to"></div></div>
-    <div class="r"><label>Time</label>
-      <div class="grp">
-        <div class="seg" data-k="h24"><button data-v="false">12h</button><button data-v="true">24h</button></div>
-        <label style="margin:0 8px 0 12px;font-weight:600">Seconds</label>
-        <div class="seg" data-k="sec"><button data-v="true">On</button><button data-v="false">Off</button></div>
-      </div></div>
-    <div class="r"><label>Language</label>
-      <div class="seg" data-k="lang"><button data-v="en">English</button><button data-v="ar">العربية</button></div></div>
-    <div class="r"><label id="dimLabel">Brightness</label><input type="range" id="dimR" min="10" max="100" step="5"></div>
-    <div class="r"><label>Battery saver</label>
-      <div class="seg" data-k="saver"><button data-v="true">On</button><button data-v="false">Off</button></div>
-      <div class="small" style="width:100%;margin-top:4px">Hides seconds, stops all motion, updates once a minute.</div></div>
-    <div class="r" style="justify-content:flex-end"><button id="done">Done</button></div>
+      <div class="col">
+        <div class="ttl">Time</div>
+        <div class="r"><label>Format</label>
+          <div class="seg" data-k="h24"><button data-v="false">12h</button><button data-v="true">24h</button></div></div>
+        <div class="r"><label>Show seconds</label><button class="sw" data-k="sec" role="switch" aria-label="Show seconds"></button></div>
+        <div class="r"><label>Language</label>
+          <div class="seg" data-k="lang"><button data-v="en">English</button><button data-v="ar">العربية</button></div></div>
+        <div class="ttl">Power</div>
+        <div class="r"><label>Keep screen awake</label><button class="sw" data-k="awake" role="switch" aria-label="Keep screen awake"></button></div>
+        <div class="hint2" id="wl"></div>
+        <div class="r"><label>Battery saver</label><button class="sw" data-k="saver" role="switch" aria-label="Battery saver"></button></div>
+        <div class="hint2">No seconds, no motion, one update a minute.</div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -186,7 +208,7 @@ var V_MP4="data:video/mp4;base64,AAAAHGZ0eXBNNFYgAAACAGlzb21pc28yYXZjMQAAAAhmcmV
 
 /* ---------- settings ---------- */
 var KEY='flipclock.v2';
-var S={mode:'schedule',h24:false,sec:false,lang:'en',from:'19:30',to:'06:00',dimDay:100,dimNight:45,awake:false,saver:false};
+var S={mode:'schedule',h24:false,sec:false,lang:'en',from:'19:30',to:'06:00',dimDay:100,dimNight:45,awake:false,saver:false,scale:100};
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o){if(S.hasOwnProperty(k))S[k]=o[k];}}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function secOn(){return S.sec&&!S.saver;}
@@ -272,9 +294,10 @@ function fit(){
   stage.style.width=w+'px';stage.style.height=h+'px';
   var cs=window.getComputedStyle(stage);
   var pl=parseFloat(cs.paddingLeft)||0,pr=parseFloat(cs.paddingRight)||0,pt=parseFloat(cs.paddingTop)||0,pb=parseFloat(cs.paddingBottom)||0;
-  var aw=w-pl-pr-24,ah=h-pt-pb-24;
-  var units=S.h24?3.1:3.62;
-  var size=Math.min(ah/1.66,aw/units);
+  var aw=w-pl-pr-12,ah=h-pt-pb-12;
+  var units=S.h24?3.12:3.48;                 /* clock width in 'sizes', incl. room for the minute shift */
+  var full=Math.min(ah/1.7,aw/units);        /* biggest clock that fits the screen */
+  var size=full*0.9*S.scale/100;             /* 100% = comfortable; higher grows past the margins */
   clock.style.fontSize=Math.max(40,Math.floor(size))+'px';
 }
 window.addEventListener('resize',fit);
@@ -385,10 +408,11 @@ function awakeStop(){
 }
 function awakeStatus(){
   var t;
-  if(!S.awake)t='Keep awake is off. The phone follows its own screen timeout.';
+  if(!S.awake)t='';
   else if(awakeActive())t='Screen is being kept awake ('+(awakeMode==='wakeLock'?'system wake lock':'video method')+').';
-  else t='Keep awake is on, but the browser needs a tap. Tap the screen once.';
+  else t='Needs one tap on the screen to start (browser rule).';
   $('wl').textContent=t;
+  $('wl').style.display=S.awake?'':'none';
 }
 function ensureAwake(){if(S.awake&&!awakeActive())awakeStart();}
 
@@ -412,11 +436,13 @@ function toggleFs(){
   }catch(e){}
 }
 function fsUi(){
-  var btn=$('fs'),can=!!fsRequest();
+  var btn=$('fs'),can=!!fsRequest(),on=!!fsElement();
   btn.style.display=can?'':'none';
-  btn.textContent=fsElement()?'Exit fullscreen':'Fullscreen';
+  btn.className='btn'+(on?' on':'');
+  $('fsText').textContent=on?'Exit fullscreen':'Fullscreen';
+  $('fsIcon').firstChild.setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
   var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
-  $('fsnote').textContent=can?'':(ios?'iPhone Safari has no fullscreen button: use Share, then Add to Home Screen, and open the clock from that icon.':'This browser has no fullscreen support.');
+  $('fsnote').textContent=can?'':(ios?'iPhone Safari has no fullscreen button. Use Share, then Add to Home Screen, and open the clock from that icon.':'This browser has no fullscreen support.');
   $('fsnote').style.display=can?'none':'';
 }
 ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(function(n){
@@ -425,49 +451,84 @@ function fsUi(){
 $('fs').addEventListener('click',toggleFs);
 
 /* ---------- settings panel ---------- */
-var panel=$('panel'),sheet=$('sheet'),closeT=0;
+var panel=$('panel'),sheet=$('sheet'),closeT=0,peekT=0;
 function refreshPanel(){
-  var segs=sheet.querySelectorAll('.seg');
-  for(var i=0;i<segs.length;i++){
+  var i,j,segs=sheet.querySelectorAll('.seg');
+  for(i=0;i<segs.length;i++){
     var k=segs[i].getAttribute('data-k'),b=segs[i].querySelectorAll('button');
-    for(var j=0;j<b.length;j++){
-      b[j].className=(String(S[k])===b[j].getAttribute('data-v'))?'on':'';
-    }
+    for(j=0;j<b.length;j++){b[j].className=(String(S[k])===b[j].getAttribute('data-v'))?'on':'';}
+  }
+  var sws=sheet.querySelectorAll('.sw');
+  for(i=0;i<sws.length;i++){
+    var on=!!S[sws[i].getAttribute('data-k')];
+    sws[i].className='sw'+(on?' on':'');sws[i].setAttribute('aria-checked',on?'true':'false');
   }
   $('from').value=S.from;$('to').value=S.to;
-  $('dimR').value=curNight?S.dimNight:S.dimDay;
-  $('dimLabel').textContent=(curNight?'Night':'Day')+' brightness';
-  sheet.className='sheet'+(S.mode==='schedule'?' issched':'');
+  $('schedRow').style.display=S.mode==='schedule'?'':'none';
+  $('scaleV').textContent=S.scale+'%';
+  $('scaleV').className='val'+(S.scale===100?'':' chg');
+  var d=curNight?S.dimNight:S.dimDay;
+  $('dimR').value=d;
+  $('dimLabel').textContent=(curNight?'Night':'Day')+' brightness '+d+'%';
   fsUi();awakeStatus();
 }
+function bump(){clearTimeout(closeT);closeT=setTimeout(closePanel,25000);}
 function openPanel(){panel.className='open';refreshPanel();bump();}
-function closePanel(){panel.className='';clearTimeout(closeT);}
-function bump(){clearTimeout(closeT);closeT=setTimeout(closePanel,15000);}
+function closePanel(){panel.className='';clearTimeout(closeT);clearTimeout(peekT);}
+/* while sizing / dimming, fade the panel so the clock can be seen */
+function peek(){panel.className='open peek';clearTimeout(peekT);peekT=setTimeout(function(){if(panel.className!=='')panel.className='open';},900);}
 
-stage.addEventListener('click',function(){
-  ensureAwake();
-  if(panel.className!=='open')openPanel();else closePanel();
-});
+stage.addEventListener('click',function(){ensureAwake();openPanel();});
 panel.addEventListener('click',function(e){if(e.target===panel)closePanel();});
-$('done').addEventListener('click',closePanel);
+$('close').addEventListener('click',closePanel);
+
+function btnOf(t){while(t&&t!==sheet){if(t.tagName==='BUTTON')return t;t=t.parentNode;}return null;}
 sheet.addEventListener('click',function(e){
   bump();
-  var t=e.target;
-  if(t.tagName==='BUTTON'&&t.parentNode.className.indexOf('seg')>-1){
-    var k=t.parentNode.getAttribute('data-k'),v=t.getAttribute('data-v');
-    if(k==='h24'||k==='sec'||k==='awake'||k==='saver')v=(v==='true');
-    S[k]=v;save();
-    if(k==='awake'){if(S.awake)awakeStart();else awakeStop();}
-    refreshAll();refreshPanel();
+  var t=btnOf(e.target);if(!t)return;
+  var k,isSw=t.className.indexOf('sw')===0;
+  k=isSw?t.getAttribute('data-k'):t.parentNode.getAttribute('data-k');
+  if(!k)return;
+  if(isSw){S[k]=!S[k];}
+  else{
+    var v=t.getAttribute('data-v');
+    if(k==='h24')v=(v==='true');
+    S[k]=v;
   }
+  save();
+  if(k==='awake'){if(S.awake)awakeStart();else awakeStop();}
+  refreshAll();refreshPanel();
 });
+
+function setScale(v){
+  S.scale=Math.max(30,Math.min(250,Math.round(v/5)*5));
+  save();fit();refreshPanel();peek();bump();
+}
+/* - and + : tap for 5%, hold to keep going */
+function bindStep(id,delta){
+  var b=$(id),tm=0,rp=0,lastTouch=0;
+  function go(){setScale(S.scale+delta);}
+  function stop(){clearTimeout(tm);clearInterval(rp);}
+  function start(e){
+    if(e.type==='mousedown'&&Date.now()-lastTouch<800)return;
+    if(e.type==='touchstart')lastTouch=Date.now();
+    if(e.cancelable)e.preventDefault();
+    go();stop();
+    tm=setTimeout(function(){rp=setInterval(go,80);},400);
+  }
+  b.addEventListener('touchstart',start);b.addEventListener('mousedown',start);
+  ['touchend','touchcancel','mouseup','mouseleave'].forEach(function(n){b.addEventListener(n,stop);});
+}
+bindStep('sMinus',-5);bindStep('sPlus',5);
+$('scaleV').addEventListener('click',function(){setScale(100);});
+
 function timeChange(){S.from=$('from').value||S.from;S.to=$('to').value||S.to;save();refreshAll();refreshPanel();bump();}
 $('from').addEventListener('change',timeChange);
 $('to').addEventListener('change',timeChange);
 $('dimR').addEventListener('input',function(){
   var v=parseInt(this.value,10);
   if(curNight)S.dimNight=v;else S.dimDay=v;
-  save();applyDim();bump();
+  save();applyDim();refreshPanel();peek();bump();
 });
 
 document.addEventListener('visibilitychange',function(){
