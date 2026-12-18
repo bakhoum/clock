@@ -1,5 +1,5 @@
 /* Flip clock offline copy. Same version number as index.html (see VERSION). */
-var VERSION='2026.12.18.2';
+var VERSION='2026.12.18.3';
 var CACHE='flipclock-'+VERSION;
 var FILES=['./','./index.html'];
 

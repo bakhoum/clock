@@ -562,7 +562,7 @@ document.addEventListener('visibilitychange',function(){
 });
 
 /* ---------- version, offline copy and updates ---------- */
-var APP_VERSION='2026.12.18.2';
+var APP_VERSION='2026.12.18.3';
 var swReg=null,hadCtl=false,updReady=false,swState='',swWhy='';
 function verUi(){
   var m=APP_VERSION;
@@ -599,7 +599,7 @@ function swInit(){
     navigator.serviceWorker.ready.then(function(){if(!swState){swState='ready';}verUi();});
     setTimeout(checkUpdateQuiet,4000);
     setInterval(checkUpdateQuiet,6*3600*1000);
-  },function(err){swState='unsupported';swWhy='could not start ('+((err&&(err.name||err.message))||'error')+')';verUi();});
+  },function(err){swState='unsupported';swWhy='could not start ('+String((err&&(err.name+': '+err.message))||'error').replace(/\s+/g,' ').slice(0,140)+')';verUi();});
 }
 function checkUpdateQuiet(){if(swReg&&!updReady){try{swReg.update();}catch(e){}}}
 $('updBtn').addEventListener('click',function(){
