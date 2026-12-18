@@ -54,9 +54,9 @@ body.h24 .ampm{display:none}
 .half.b{border-radius:0 0 .1em .1em;background:linear-gradient(180deg,var(--b1),var(--b2))}
 .half.sb{top:50%}
 .half::after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;background:#000;opacity:0;pointer-events:none}
-.num{position:absolute;left:0;width:100%;height:200%;display:flex;align-items:center;justify-content:center;
-  font-size:.8em;color:var(--digit);padding-bottom:.03em;
-  font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Helvetica Neue",Roboto,Arial,sans-serif}
+.num{position:absolute;left:0;width:100%;height:200%;display:flex;align-items:center;justify-content:center}
+.num svg{display:block;flex:none;overflow:visible}
+.num svg path{fill:var(--digit)}
 .half.t .num{top:0}
 .half.b .num{top:-100%}
 .leaf{position:absolute;left:0;top:0;width:100%;height:50%;z-index:3;
@@ -124,6 +124,10 @@ body.nosec .bar{visibility:hidden}
 .hint2{font-size:11px;opacity:.75;line-height:1.35;padding:0 0 6px;margin-top:-2px}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;border:0;background:var(--seg);color:inherit;font:inherit;font-size:14px;font-weight:700;padding:10px 14px;border-radius:10px;cursor:pointer}
 .btn.on{background:var(--accent);color:#fff}
+.ver{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;opacity:.9}
+.ver span{opacity:.75;min-width:0}
+.ver button{flex:none;border:0;background:var(--seg);color:inherit;font:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:8px;cursor:pointer}
+.ver button.go{background:var(--accent);color:#fff}
 body.night .btn.on{color:#000}
 .btn svg{width:19px;height:19px;margin-right:8px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .step{display:flex;align-items:center}
@@ -132,7 +136,8 @@ body.night .btn.on{color:#000}
 .step .val.chg{color:var(--accent)}
 .sheet input[type=time]{font:inherit;font-size:14px;color:inherit;background:var(--seg);border:0;border-radius:8px;padding:6px 8px;
   -webkit-appearance:none;appearance:none;margin:0;width:46%;min-width:0}
-@media (max-height:420px){.r{min-height:34px;padding:2px 0}.ttl{margin-top:4px}.sheet{padding:4px 12px 8px}.hint2{padding-bottom:2px}.btn{padding:8px 14px}.seg button{padding:5px 9px}.sw{height:26px;width:46px}.sw::after{width:20px;height:20px}.sw.on::after{transform:translateX(20px);-webkit-transform:translateX(20px)}}
+@media (max-height:420px),(max-width:420px){.ver{margin-top:4px;padding-top:4px}.ver button{padding:4px 10px}.r{min-height:30px;padding:1px 0}.col>.ttl:first-child{min-height:30px}.ttl{margin-top:4px}.sheet{padding:4px 12px 8px}.hint2{padding-bottom:2px}.btn{padding:6px 14px}.seg button{padding:5px 9px}.sw{height:26px;width:46px}.sw::after{width:20px;height:20px}.sw.on::after{transform:translateX(20px);-webkit-transform:translateX(20px)}}
+@media (max-height:340px){.r{min-height:27px}.seg button{padding:4px 8px}.sheet{padding-top:2px;padding-bottom:5px}.ttl{margin-top:2px}.ver{margin-top:2px;padding-top:3px}}
 .sheet input[type=range]{flex:1;min-width:80px;max-width:150px;accent-color:var(--accent)}
 </style>
 </head>
@@ -193,6 +198,7 @@ body.night .btn.on{color:#000}
         <div class="r"><label>Battery saver<span class="note">No seconds; updates once a minute.</span></label><button class="sw" data-k="saver" role="switch" aria-label="Battery saver"></button></div>
       </div>
     </div>
+    <div class="ver"><span id="verTxt"></span><button id="updBtn" type="button">Check for updates</button></div>
   </div>
 </div>
 
@@ -224,6 +230,21 @@ var MONTHS={en:['January','February','March','April','May','June','July','August
 function toMin(s){var p=String(s).split(':');return (parseInt(p[0],10)||0)*60+(parseInt(p[1],10)||0);}
 
 /* ---------- flip digit ---------- */
+/* Digits are drawn as vector shapes (not text), so they sit at exactly the same height on every
+   phone, browser and OS and are centred on the divider line. Shapes derived from Inter Bold
+   (Latin digits, (c) The Inter Project Authors) and Noto Sans Arabic Bold (Arabic-Indic digits,
+   (c) The Noto Project Authors), both SIL Open Font License 1.1. */
+var GLYPHS={"0":[583,"M291 752C476 752 583 615 583 379C583 143 475 5 291 5C108 5 0 143 0 379C0 615 107 752 291 752ZM291 628C201 628 152 538 152 379C152 219 202 128 291 128C381 128 431 219 431 379C431 538 381 628 291 628Z"],"1":[320,"M320 14H161L0 127V263L167 146H171V742H320Z"],"2":[521,"M7 742H521V619H214V614L324 506C473 368 512 301 512 220C512 94 409 5 255 5C104 5 0 96 0 238H143C143 167 187 124 254 124C319 124 367 164 367 229C367 287 331 328 265 393L7 635Z"],"3":[551,"M273 752C436 752 551 662 551 538C551 448 495 383 389 369V364C469 348 525 290 525 209C525 95 425 5 276 5C128 5 16 92 14 216H158C159 159 211 124 275 124C338 124 380 162 380 218C380 276 331 316 260 316H193V427H260C345 427 396 469 396 529C396 588 346 628 274 628C205 628 152 593 150 538H0C2 664 115 752 273 752Z"],"4":[582,"M0 613H348V742H491V613H582V492H491V14H304L0 495ZM351 492H150V487L345 179H351Z"],"5":[530,"M261 752C421 752 530 647 530 500C530 361 434 261 302 261C239 261 185 286 159 322H155L174 138H490V14H50L15 396L149 420C171 391 215 372 258 372C333 372 386 426 386 504C386 581 334 634 261 634C199 634 148 595 145 538H0C3 662 112 752 261 752Z"],"6":[558,"M288 752C449 752 558 646 558 499C558 362 462 264 334 264C254 264 184 302 151 366H146C146 222 197 133 293 133C351 133 392 165 404 216H550C536 96 437 5 293 5C115 5 0 151 0 395C0 662 140 752 288 752ZM287 634C215 634 162 575 162 503C162 432 217 373 288 373C360 373 413 430 413 503C413 577 359 634 287 634Z"],"7":[508,"M50 742H205L508 139V14H0V138H353V142Z"],"8":[560,"M279 752C442 752 560 665 560 547C560 456 489 381 403 366V362C479 346 533 280 533 200C533 88 425 5 279 5C133 5 26 88 26 200C26 280 79 346 157 362V366C68 381 0 456 0 547C0 665 116 752 279 752ZM279 641C204 641 155 597 155 535C155 471 207 425 279 425C351 425 404 471 404 535C404 598 354 641 279 641ZM279 315C217 315 172 274 172 216C172 158 216 118 279 118C343 118 387 158 387 216C387 274 341 315 279 315Z"],"9":[558,"M265 753C443 753 558 606 558 361C558 95 417 5 271 4C109 3 0 110 0 257C0 394 95 492 225 492C304 492 374 453 407 390H412C412 534 360 624 265 624C207 624 167 591 155 539H7C22 660 121 753 265 753ZM270 383C198 383 145 327 145 253C145 180 199 123 271 123C344 123 397 182 397 252C397 324 342 383 270 383Z"],"٠":[235,"M123 545Q100 519 81 500Q63 480 44 462Q25 445 0 425L107 309Q144 336 177 370Q210 403 235 433Z"],"١":[238,"M238 742 93 746Q93 718 90 673Q88 627 82 570Q76 513 68 448Q60 384 50 318Q40 251 27 187Q15 124 0 68L147 29Q168 98 183 179Q198 259 209 341Q219 424 226 500Q233 576 235 639Q238 701 238 742Z"],"٢":[494,"M234 742 93 746Q93 718 90 673Q88 627 82 570Q76 513 68 448Q60 384 50 318Q40 251 27 187Q15 124 0 68L143 29Q164 98 179 179Q194 259 204 341Q215 424 222 500Q228 576 231 639Q234 701 234 742ZM268 303Q226 303 188 296Q150 288 126 279V137Q156 148 195 153Q234 159 260 159Q290 159 309 153Q327 148 339 134Q351 120 359 97Q366 73 372 38L494 61Q489 132 467 187Q445 241 398 272Q350 303 268 303Z"],"٣":[569,"M236 742 95 746Q95 718 92 673Q90 627 84 570Q78 513 70 448Q62 384 51 318Q41 251 28 187Q16 124 0 68L145 29Q166 98 181 179Q197 259 208 341Q218 424 224 500Q230 576 233 639Q236 701 236 742ZM236 325Q208 325 185 311Q163 297 150 276Q137 256 134 238L145 29L181 162Q185 171 190 177Q196 183 204 185Q212 187 218 187Q228 187 237 179Q245 171 252 146Q260 121 267 70L379 85Q377 100 374 113Q372 127 371 137Q369 148 369 155Q369 168 377 176Q384 183 401 183Q417 183 425 177Q433 171 435 162Q438 153 438 143Q438 128 434 106Q430 84 422 66L537 32Q551 64 560 105Q569 145 569 179Q569 225 550 256Q530 287 495 303Q460 320 415 320Q382 320 358 311Q335 302 322 285Q309 268 305 247H329Q316 291 289 308Q263 325 236 325Z"],"٤":[451,"M410 578 451 703Q406 726 356 737Q307 748 248 748Q163 748 108 728Q53 708 27 671Q0 634 0 586Q0 535 26 489Q52 443 98 404Q73 393 52 374Q31 356 19 331Q7 305 7 272Q7 225 30 185Q53 145 91 114Q128 82 173 59Q218 36 263 23L308 151Q269 164 239 179Q210 194 189 210Q168 226 157 242Q147 258 147 274Q147 288 159 298Q170 308 189 312Q208 316 230 315Q252 314 273 307L296 423Q249 450 215 473Q181 497 164 518Q146 539 146 559Q146 576 159 587Q171 598 196 603Q220 608 254 608Q285 608 316 603Q346 598 372 591Q397 583 410 578Z"],"٥":[468,"M225 742Q159 742 107 714Q56 686 28 630Q0 575 0 494Q0 435 18 380Q37 325 69 280Q102 236 147 210Q191 184 243 184Q301 184 344 212Q387 240 415 285Q442 330 455 383Q468 435 468 484Q468 562 444 619Q420 677 367 710Q314 742 225 742ZM234 598Q262 598 279 590Q296 581 306 567Q315 552 319 533Q322 515 322 494Q322 467 317 437Q312 408 302 383Q292 358 276 343Q260 328 238 328Q214 328 196 343Q177 358 165 383Q153 407 148 437Q142 467 142 495Q142 535 154 558Q167 580 188 589Q209 598 234 598Z"],"٦":[511,"M365 752Q361 722 350 659Q340 596 328 509Q316 422 307 321Q298 219 298 114L327 64L433 36Q433 105 439 184Q444 263 453 345Q462 427 472 502Q483 576 493 636Q504 696 511 733ZM369 182Q330 192 280 197Q229 201 178 199Q126 197 80 187Q33 177 0 160L26 22Q64 38 114 45Q165 53 220 54Q275 55 331 50Q386 45 433 36Z"],"٧":[592,"M223 752 266 623Q284 543 305 459Q326 376 350 295Q374 214 400 143Q426 71 451 15L592 74Q562 134 535 203Q507 272 482 343Q457 415 435 485Q413 555 395 618Q378 680 363 729ZM222 752Q208 699 189 631Q170 564 148 489Q126 413 102 338Q78 263 53 194Q27 125 0 69L146 14Q173 74 197 146Q220 217 241 294Q263 370 283 445Q304 521 323 591L358 729Z"],"٨":[592,"M369 28 326 157Q309 236 287 320Q266 404 242 485Q218 566 192 637Q167 709 142 765L0 705Q30 646 58 577Q86 508 111 437Q136 365 157 295Q179 225 198 162Q216 100 229 51ZM370 28Q385 81 404 149Q422 216 444 291Q466 367 490 442Q514 517 540 586Q565 655 592 711L446 766Q420 705 396 634Q372 563 351 486Q330 410 309 335Q289 259 269 189L235 51Z"],"٩":[484,"M347 742Q335 692 327 643Q319 594 314 545Q309 497 305 448Q300 399 296 349Q294 315 290 288Q287 261 281 240Q274 219 265 205Q256 190 242 183Q229 176 212 176Q193 176 178 184Q163 192 154 208Q146 224 146 246Q146 267 155 284Q165 301 184 310Q202 319 229 319Q252 319 282 312Q312 306 343 292L364 429Q325 446 288 454Q250 462 213 462Q149 462 101 441Q53 419 27 375Q0 331 0 267Q0 203 29 149Q57 95 109 64Q161 32 228 32Q289 32 329 55Q369 79 392 120Q415 161 426 214Q437 266 440 326Q445 392 449 443Q453 495 457 540Q461 586 467 629Q474 673 484 722Z"]};
+var GH=728,GHT=756,GK=0.58/GH;   /* digit height, drawing-box height, em per unit (digit = 0.58 of card) */
+var gcache={};
+function glyph(ch){
+  if(ch===''||!GLYPHS.hasOwnProperty(ch))return '';
+  if(gcache[ch])return gcache[ch];
+  var g=GLYPHS[ch];
+  return gcache[ch]='<svg viewBox="0 0 '+g[0]+' '+GHT+'" style="width:'+(g[0]*GK).toFixed(4)+'em;height:'+(GHT*GK).toFixed(4)+'em"><path d="'+g[1]+'"/></svg>';
+}
+function put(el,v){el.innerHTML=glyph(v);el.setAttribute('data-c',v);}
+
 var DUR=500;
 function Digit(parent){
   var c=this.c=el('div','card',parent);
@@ -236,11 +257,11 @@ function Digit(parent){
   this.v=null;this.tm=0;
 }
 Digit.prototype.paint=function(v){
-  this.sT.textContent=v;this.sB.textContent=v;this.lF.textContent=v;this.lK.textContent=v;
+  put(this.sT,v);put(this.sB,v);put(this.lF,v);put(this.lK,v);
 };
 Digit.prototype.finish=function(){
   if(this.tm){clearTimeout(this.tm);this.tm=0;}
-  this.sB.textContent=this.v;this.lF.textContent=this.v;this.lK.textContent=this.v;
+  put(this.sB,this.v);put(this.lF,this.v);put(this.lK,this.v);
   this.leaf.className='leaf';
 };
 Digit.prototype.set=function(v,animate){
@@ -250,10 +271,10 @@ Digit.prototype.set=function(v,animate){
   this.v=v;
   if(!animate||old===null||v===''||old===''){this.paint(v);return;}
   var self=this;
-  this.sT.textContent=v;
-  this.lF.textContent=old;
-  this.lK.textContent=v;
-  this.sB.textContent=old;
+  put(this.sT,v);
+  put(this.lF,old);
+  put(this.lK,v);
+  put(this.sB,old);
   this.leaf.className='leaf';
   void this.leaf.offsetWidth;
   this.leaf.className='leaf go';
@@ -537,8 +558,54 @@ $('dimR').addEventListener('input',function(){
 });
 
 document.addEventListener('visibilitychange',function(){
-  if(!document.hidden){tick(true);schedule();ensureAwake();}
+  if(!document.hidden){tick(true);schedule();ensureAwake();checkUpdateQuiet();}
 });
+
+/* ---------- version, offline copy and updates ---------- */
+var APP_VERSION='2026.12.18.1';
+var swReg=null,hadCtl=false,updReady=false,swState='';
+function verUi(){
+  var m=APP_VERSION;
+  if(updReady){m+=' \u00b7 New version ready';}
+  else if(swState==='unsupported'){m+=' \u00b7 Offline copy needs the hosted (https) page';}
+  else if(swState==='checking'){m+=' \u00b7 Checking\u2026';}
+  else if(swState==='uptodate'){m+=' \u00b7 Up to date, works offline';}
+  else if(swState==='offline'){m+=' \u00b7 Can\u2019t check (no connection)';}
+  else if(swState==='ready'){m+=' \u00b7 Works offline';}
+  else{m+=' \u00b7 Setting up offline copy\u2026';}
+  $('verTxt').textContent=m;
+  var b=$('updBtn');b.textContent=updReady?'Update now':'Check for updates';b.className=updReady?'go':'';
+  b.disabled=(swState==='unsupported'&&!updReady);b.style.opacity=b.disabled?'.4':'';
+}
+function checkUpdate(){
+  if(!swReg)return;
+  swState='checking';verUi();
+  var done=function(){if(!updReady){swState=navigator.onLine===false?'offline':'uptodate';}verUi();};
+  try{swReg.update().then(function(){setTimeout(done,1200);},function(){swState='offline';verUi();});}catch(e){done();}
+}
+function swInit(){
+  if(!('serviceWorker' in navigator)||!window.caches){swState='unsupported';verUi();return;}
+  hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!hadCtl){hadCtl=true;return;}            /* first install: nothing to reload */
+    updReady=true;verUi();
+    if(document.hidden){location.reload();return;}  /* nobody is looking: apply now */
+    var h=$('hint');h.textContent='New version ready. Open settings to update.';h.className='on';
+    setTimeout(function(){h.className='';},10000);
+  });
+  navigator.serviceWorker.register('sw.js').then(function(r){
+    swReg=r;
+    navigator.serviceWorker.ready.then(function(){if(!swState){swState='ready';}verUi();});
+    setTimeout(checkUpdateQuiet,4000);
+    setInterval(checkUpdateQuiet,6*3600*1000);
+  },function(){swState='unsupported';verUi();});
+}
+function checkUpdateQuiet(){if(swReg&&!updReady){try{swReg.update();}catch(e){}}}
+$('updBtn').addEventListener('click',function(){
+  if(updReady){location.reload();return;}
+  checkUpdate();bump();
+});
+verUi();
 
 /* ---------- start ---------- */
 fit();
@@ -546,6 +613,7 @@ tick(true);
 schedule();
 fsUi();awakeStatus();
 if(S.awake)awakeStart();
+swInit();
 setTimeout(function(){
   var h=$('hint'),need=S.awake&&!awakeActive();
   h.textContent=need?'Tap once to keep the screen awake':'Tap the screen for settings';
